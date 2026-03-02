@@ -6,31 +6,45 @@
     <title>Desafio Binário - Professor Fernando</title>
     <style>
         body { font-family: sans-serif; text-align: center; background-color: #f4f4f4; padding: 20px; }
-        #target-number { color: #ff0000; font-size: 4rem; font-weight: bold; margin: 20px 0; }
-        .container { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
-        .bit-control { display: flex; flex-direction: column; align-items: center; }
-        .lamp { 
-            width: 50px; height: 80px; background-color: #444; border-radius: 25px; 
-            cursor: pointer; border: 3px solid #222; transition: 0.3s;
+        h2 { color: #333; }
+        #target-number { color: #ff0000; font-size: 5rem; font-weight: bold; margin: 10px 0 30px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        
+        .container { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .bit-control { display: flex; flex-direction: column; align-items: center; width: 60px; }
+        
+        /* Nova estilização para a imagem da lâmpada */
+        .lamp-img { 
+            width: 100%; /* Ocupa a largura do bit-control */
+            height: auto; /* Mantém a proporção */
+            cursor: pointer; 
+            transition: transform 0.1s; /* Efeito visual ao clicar */
         }
-        .lamp.on { background-color: #ffeb3b; box-shadow: 0 0 20px #ffeb3b; }
-        .weight { font-size: 0.8rem; margin-top: 5px; color: #666; }
-        button { padding: 10px 20px; font-size: 1rem; cursor: pointer; border: none; border-radius: 5px; transition: 0.2s; }
-        #btn-check { background-color: #2196F3; color: white; }
-        #btn-reset { background-color: #607d8b; color: white; margin-left: 10px; }
-        #message { margin-top: 20px; font-size: 1.5rem; font-weight: bold; min-height: 2rem; }
+        .lamp-img:active { transform: scale(0.95); } /* Diminui levemente ao clicar */
+
+        .weight { font-size: 0.85rem; margin-top: 10px; color: #555; font-weight: bold; background: #fff; padding: 2px 5px; border-radius: 4px;}
+        
+        button { padding: 12px 24px; font-size: 1.1rem; cursor: pointer; border: none; border-radius: 8px; transition: 0.2s; font-weight: bold; }
+        #btn-check { background-color: #4CAF50; color: white; box-shadow: 0 4px #388E3C; }
+        #btn-check:hover { background-color: #45a049; }
+        #btn-check:active { box-shadow: 0 2px #388E3C; transform: translateY(2px); }
+
+        #btn-reset { background-color: #f44336; color: white; margin-left: 15px; box-shadow: 0 4px #d32f2f; }
+        #btn-reset:hover { background-color: #e53935; }
+        #btn-reset:active { box-shadow: 0 2px #d32f2f; transform: translateY(2px); }
+
+        #message { margin-top: 30px; font-size: 1.8rem; font-weight: bold; min-height: 2.5rem; }
     </style>
 </head>
 <body>
 
-    <h2>Converta o número para Binário:</h2>
+    <h2>Converta para Binário:</h2>
     <div id="target-number">0</div>
 
     <div class="container" id="lamps-container">
         </div>
 
-    <div>
-        <button id="btn-check" onclick="checkAnswer()">Conferir Resposta</button>
+    <div style="margin-top: 20px;">
+        <button id="btn-check" onclick="checkAnswer()">Conferir</button>
         <button id="btn-reset" onclick="initGame()">Novo Número</button>
     </div>
 
@@ -39,22 +53,28 @@
     <script>
         let currentTarget = 0;
         const totalBits = 10;
+        // Caminhos para as imagens - assumindo que estão na mesma pasta
+        const imgOn = 'lamp_on.png';
+        const imgOff = 'lamp_off.png';
 
         function initGame() {
-            currentTarget = Math.floor(Math.random() * 1024);
+            // Sorteia entre 1 e 1023 (evitando o 0 para não ser muito fácil)
+            currentTarget = Math.floor(Math.random() * 1023) + 1;
             document.getElementById('target-number').innerText = currentTarget;
             document.getElementById('message').innerText = "";
-            document.getElementById('message').style.color = "black";
             
             const container = document.getElementById('lamps-container');
             container.innerHTML = "";
 
+            // Cria os bits do mais significativo (2^9) para o menos (2^0)
             for (let i = totalBits - 1; i >= 0; i--) {
                 const val = Math.pow(2, i);
                 const div = document.createElement('div');
                 div.className = 'bit-control';
+                
+                // Inicia todas como apagadas (0)
                 div.innerHTML = `
-                    <div class="lamp" id="lamp-${i}" onclick="toggleLamp(${i})"></div>
+                    <img src="${imgOff}" class="lamp-img" id="lamp-${i}" data-state="off" onclick="toggleLamp(${i})" alt="Lâmpada Apagada">
                     <div class="weight">2<sup>${i}</sup><br>(${val})</div>
                 `;
                 container.appendChild(div);
@@ -63,13 +83,24 @@
 
         function toggleLamp(index) {
             const lamp = document.getElementById(`lamp-${index}`);
-            lamp.classList.toggle('on');
+            const currentState = lamp.getAttribute('data-state');
+
+            if (currentState === 'off') {
+                lamp.src = imgOn;
+                lamp.setAttribute('data-state', 'on');
+                lamp.alt = "Lâmpada Acesa";
+            } else {
+                lamp.src = imgOff;
+                lamp.setAttribute('data-state', 'off');
+                lamp.alt = "Lâmpada Apagada";
+            }
         }
 
         function checkAnswer() {
             let total = 0;
             for (let i = 0; i < totalBits; i++) {
-                if (document.getElementById(`lamp-${i}`).classList.contains('on')) {
+                // Verifica o atributo data-state em vez da classe CSS
+                if (document.getElementById(`lamp-${i}`).getAttribute('data-state') === 'on') {
                     total += Math.pow(2, i);
                 }
             }
@@ -77,13 +108,14 @@
             const msg = document.getElementById('message');
             if (total === currentTarget) {
                 msg.innerText = "Parabéns! Você acertou! 🎉";
-                msg.style.color = "green";
+                msg.style.color = "#2e7d32"; // Verde escuro
             } else {
                 msg.innerText = `Ops! O valor atual é ${total}. Tente novamente!`;
-                msg.style.color = "red";
+                msg.style.color = "#c62828"; // Vermelho escuro
             }
         }
 
+        // Inicia o jogo ao carregar a página
         window.onload = initGame;
     </script>
 </body>
